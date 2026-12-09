@@ -37,6 +37,8 @@ const VIEWPORT_PADDING = 12
 const TRIGGER_GAP = 8
 const ESTIMATED_PANEL_WIDTH = 296
 const MIN_SPACE_ABOVE = 230
+const RING_RADIUS = 5.5
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 
 function formatCountdown(
   remainingMinutes: number,
@@ -175,11 +177,14 @@ export function PeakContextIndicator({
     [pressure, breakdown, isDeepSeek, pricingMatch],
   )
 
-  const dotClass = !isDeepSeek
-    ? 'dsh-pc-dot dsh-pc-dot--neutral'
+  const ringClass = !isDeepSeek
+    ? 'dsh-pc-ring dsh-pc-ring--neutral'
     : peakEval.period === 'off-peak'
-      ? 'dsh-pc-dot dsh-pc-dot--off-peak'
-      : 'dsh-pc-dot dsh-pc-dot--peak'
+      ? 'dsh-pc-ring dsh-pc-ring--off-peak'
+      : 'dsh-pc-ring dsh-pc-ring--peak'
+
+  const ringPercent = contextSummary?.percent ?? 0
+  const ringOffset = RING_CIRCUMFERENCE * (1 - Math.min(100, Math.max(0, ringPercent)) / 100)
 
   const ariaLabel = !isDeepSeek
     ? t('trigger.ariaContext')
@@ -214,7 +219,20 @@ export function PeakContextIndicator({
           setOpen(prev => !prev)
         }}
       >
-        <span className={dotClass} aria-hidden />
+        <svg className={ringClass} viewBox="0 0 16 16" aria-hidden>
+          <circle className="dsh-pc-ring-track" cx="8" cy="8" r={RING_RADIUS} />
+          {ringPercent > 0 && (
+            <circle
+              className="dsh-pc-ring-fill"
+              cx="8"
+              cy="8"
+              r={RING_RADIUS}
+              strokeDasharray={RING_CIRCUMFERENCE}
+              strokeDashoffset={ringOffset}
+              transform="rotate(-90 8 8)"
+            />
+          )}
+        </svg>
       </button>
       {open && typeof document !== 'undefined' && createPortal(
         <div
@@ -224,69 +242,6 @@ export function PeakContextIndicator({
           role="dialog"
           aria-label={ariaLabel}
         >
-          {isDeepSeek && (
-            <section className="dsh-pc-section">
-              <div className="dsh-pc-period-head">
-                <span className="dsh-pc-period-status">
-                  <span
-                    className={`dsh-pc-status-dot ${
-                      peakEval.period === 'off-peak'
-                        ? 'dsh-pc-status-dot--off-peak'
-                        : 'dsh-pc-status-dot--peak'
-                    }`}
-                    aria-hidden
-                  />
-                  <span className="dsh-pc-period-label">
-                    {peakEval.period === 'off-peak' ? t('period.offPeak') : t('period.peak')}
-                  </span>
-                  <span
-                    className={`dsh-pc-badge ${
-                      peakEval.period === 'off-peak'
-                        ? 'dsh-pc-badge--off-peak'
-                        : 'dsh-pc-badge--peak'
-                    }`}
-                  >
-                    {peakEval.period === 'off-peak' ? t('period.offPeakBadge') : t('period.peakBadge')}
-                  </span>
-                </span>
-                <span className="dsh-pc-countdown">{countdownLine}</span>
-              </div>
-
-              <div className="dsh-pc-pricing-head">
-                <span className="dsh-pc-section-title">
-                  {t('pricing.title')}
-                  {pricingMatch !== null ? ` · ${pricingMatch.entry.displayName}` : ''}
-                </span>
-                <span className="dsh-pc-unit">{t('currency.unit')}</span>
-              </div>
-
-              {pricingMatch !== null && !pricingMatch.exact && (
-                <div className="dsh-pc-model-note">
-                  {t('pricing.estimatedModel', { model: pricingMatch.entry.displayName })}
-                </div>
-              )}
-
-              {activeTier !== null ? (
-                <dl className="dsh-pc-rows">
-                  <div className="dsh-pc-row">
-                    <dt>{t('pricing.cacheHit')}</dt>
-                    <dd>{`${currencySymbol}${formatPrice(activeTier.cacheHit, currency)}`}</dd>
-                  </div>
-                  <div className="dsh-pc-row">
-                    <dt>{t('pricing.cacheMiss')}</dt>
-                    <dd>{`${currencySymbol}${formatPrice(activeTier.cacheMiss, currency)}`}</dd>
-                  </div>
-                  <div className="dsh-pc-row">
-                    <dt>{t('pricing.output')}</dt>
-                    <dd>{`${currencySymbol}${formatPrice(activeTier.output, currency)}`}</dd>
-                  </div>
-                </dl>
-              ) : (
-                <div className="dsh-pc-empty">{t('pricing.unknownModel')}</div>
-              )}
-            </section>
-          )}
-
           <section className="dsh-pc-section">
             <div className="dsh-pc-section-title">{t('context.title')}</div>
             {contextSummary !== null ? (
@@ -344,6 +299,66 @@ export function PeakContextIndicator({
               <div className="dsh-pc-empty">{t('context.unavailable')}</div>
             )}
           </section>
+
+          {isDeepSeek && (
+            <section className="dsh-pc-section">
+              <div className="dsh-pc-period-head">
+                <span className="dsh-pc-period-status">
+                  <span
+                    className={`dsh-pc-status-dot ${
+                      peakEval.period === 'off-peak'
+                        ? 'dsh-pc-status-dot--off-peak'
+                        : 'dsh-pc-status-dot--peak'
+                    }`}
+                    aria-hidden
+                  />
+                  <span className="dsh-pc-period-label">
+                    {peakEval.period === 'off-peak' ? t('period.offPeak') : t('period.peak')}
+                  </span>
+                  <span
+                    className={`dsh-pc-badge ${
+                      peakEval.period === 'off-peak'
+                        ? 'dsh-pc-badge--off-peak'
+                        : 'dsh-pc-badge--peak'
+                    }`}
+                  >
+                    {peakEval.period === 'off-peak' ? t('period.offPeakBadge') : t('period.peakBadge')}
+                  </span>
+                </span>
+                <span className="dsh-pc-countdown">{countdownLine}</span>
+              </div>
+
+              <div className="dsh-pc-pricing-head">
+                <span className="dsh-pc-section-title">{t('pricing.title')}</span>
+                <span className="dsh-pc-unit">{t('currency.unit')}</span>
+              </div>
+
+              {pricingMatch !== null && !pricingMatch.exact && (
+                <div className="dsh-pc-model-note">
+                  {t('pricing.estimatedModel', { model: pricingMatch.entry.displayName })}
+                </div>
+              )}
+
+              {activeTier !== null ? (
+                <dl className="dsh-pc-rows">
+                  <div className="dsh-pc-row">
+                    <dt>{t('pricing.cacheHit')}</dt>
+                    <dd>{`${currencySymbol}${formatPrice(activeTier.cacheHit, currency)}`}</dd>
+                  </div>
+                  <div className="dsh-pc-row">
+                    <dt>{t('pricing.cacheMiss')}</dt>
+                    <dd>{`${currencySymbol}${formatPrice(activeTier.cacheMiss, currency)}`}</dd>
+                  </div>
+                  <div className="dsh-pc-row">
+                    <dt>{t('pricing.output')}</dt>
+                    <dd>{`${currencySymbol}${formatPrice(activeTier.output, currency)}`}</dd>
+                  </div>
+                </dl>
+              ) : (
+                <div className="dsh-pc-empty">{t('pricing.unknownModel')}</div>
+              )}
+            </section>
+          )}
         </div>,
         document.body,
       )}

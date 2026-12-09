@@ -17,7 +17,8 @@ const CSS_TEXT = `
   height: 24px;
   padding: 0;
   border: none;
-  border-radius: 999px;
+  border-radius: 50%;
+  corner-shape: round;
   background: transparent;
   cursor: pointer;
   transition: background-color 120ms ease;
@@ -33,33 +34,43 @@ const CSS_TEXT = `
   outline-offset: 1px;
 }
 
-.dsh-pc-dot {
+.dsh-pc-ring {
   display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
+  width: 14px;
+  height: 14px;
   flex: none;
-  transition: transform 120ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  transition: transform 120ms ease;
 }
 
-.dsh-pc-trigger:hover .dsh-pc-dot,
-.dsh-pc-trigger[aria-expanded='true'] .dsh-pc-dot {
-  transform: scale(1.12);
+.dsh-pc-trigger:hover .dsh-pc-ring,
+.dsh-pc-trigger[aria-expanded='true'] .dsh-pc-ring {
+  transform: scale(1.08);
 }
 
-.dsh-pc-dot--off-peak {
-  background: var(--dsw-static-blue-500, #3b82f6);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-static-blue-500, #3b82f6) 22%, transparent);
+.dsh-pc-ring--off-peak {
+  --dsh-pc-tone: var(--dsw-static-blue-500, #3b82f6);
 }
 
-.dsh-pc-dot--peak {
-  background: var(--dsw-static-red-500, #ef4444);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-static-red-500, #ef4444) 22%, transparent);
+.dsh-pc-ring--peak {
+  --dsh-pc-tone: var(--dsw-static-red-500, #ef4444);
 }
 
-.dsh-pc-dot--neutral {
-  background: var(--dsw-alias-label-tertiary, #8c919b);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-label-tertiary, #8c919b) 16%, transparent);
+.dsh-pc-ring--neutral {
+  --dsh-pc-tone: var(--dsw-alias-label-tertiary, #8c919b);
+}
+
+.dsh-pc-ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dsh-pc-tone) 30%, transparent);
+  stroke-width: 2.2;
+}
+
+.dsh-pc-ring-fill {
+  fill: none;
+  stroke: var(--dsh-pc-tone);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 200ms ease, stroke 150ms ease;
 }
 
 .dsh-pc-panel {
@@ -104,7 +115,8 @@ const CSS_TEXT = `
 .dsh-pc-status-dot {
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 50%;
+  corner-shape: round;
   flex: none;
 }
 
@@ -257,7 +269,8 @@ const CSS_TEXT = `
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 50%;
+  corner-shape: round;
   flex: none;
 }
 
